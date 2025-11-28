@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FirewallTypes</title>
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use a Pokémon Fire-Type inspired color scheme and the Inter font --><script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'poke-red': '#D63431', // Primary Fire Red
+                        'poke-orange': '#FF8000', // Accent Orange
+                        'poke-yellow': '#FFD700', // Glow Yellow
+                        'poke-dark': '#1F2937', // Dark Grey/Background
+                        'poke-light': '#F9FAFB', // Light Background
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 1. ADDED: charman.jpg as the full-page background */
+        body {
+            background-image: url('charman.jpg');
+            background-size: cover;
+            background-position: right;
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* Custom scrollbar for better visual integration */
+        body::-webkit-scrollbar { width: 10px; }
+        body::-webkit-scrollbar-track { background: #1F2937; }
+        body::-webkit-scrollbar-thumb { background: #D63431; border-radius: 5px; }
+
+        /* General styles for the interactive cards */
+        .card-header {
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .card-header:hover {
+            box-shadow: 0 4px 6px -1px rgba(255, 128, 0, 0.5), 0 2px 4px -2px rgba(255, 128, 0, 0.5);
+            transform: translateY(-2px);
+        }
+        .hidden-content {
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, opacity 0.5s ease-in-out;
+        }
+        .visible-content {
+            opacity: 1;
+            max-height: 5000px; /* Large enough value for transition */
+        }
+        /* Style for the main container to provide contrast against the background image */
+        .dashboard-container {
+            backdrop-filter: blur(4px);
+            background-color: rgba(31, 41, 55, 0.85); /* Semi-transparent dark background */
+        }
+        /* Style for the flame GIF to match font size */
+        .flame-icon {
+            height: 1.2em; /* Approximately the height of a line of text */
+            width: auto; /* Maintain aspect ratio */
+            vertical-align: middle; /* Align with text baseline */
+            margin-right: 0.25em; /* Small space after the flame */
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="text-poke-light font-sans p-4 sm:p-8">
+
+    <div class="max-w-4xl mx-auto dashboard-container p-6 sm:p-10 rounded-xl shadow-2xl">
+        <header class="text-center mb-10 p-6 rounded-xl bg-poke-red shadow-2xl shadow-poke-orange/50">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-white">
+                <span class="inline-block transform rotate-6">🔥</span> Firewalls
+            </h1>
+            <p class="mt-2 text-poke-yellow text-lg">Your training guide to the firewall types</p>
+        </header>
+
+        <!-- Video Gatekeeper Section --><section id="video-section" class="p-6 rounded-xl shadow-lg mb-8 bg-gray-900/50">
+            <h2 class="text-2xl font-bold text-poke-yellow mb-4 border-b pb-2 border-poke-red">
+                Step 1: Watch this video before completing the next training modules
+            </h2>
+            <div class="aspect-video bg-black rounded-lg overflow-hidden mb-4">
+                <!-- Video Element (The user must provide the file locally, so we prompt to check the path) --><video id="training-video" controls class="w-full h-full" poster="https://placehold.co/1280x720/1F2937/FFFFFF?text=Firewalls+Digital+Bouncer+Video">
+                    <source src="Firewalls__Digital_Bouncer.mp4" type="video/mp4">
+                    Your browser does not support the video tag. Please ensure the file 'Firewalls__Digital_Bouncer.mp4' is in the correct location.
+                </video>
+            </div>
+            <!-- Updated button text and click handler to include audio logic --><button id="video-continue-btn" onclick="unlockContent()" class="w-full py-3 mt-4 text-lg font-semibold rounded-lg bg-poke-orange text-white hover:bg-poke-red transition duration-300 shadow-md shadow-poke-orange/30 disabled:opacity-50" disabled>
+                Unlock & Start Training Modules
+            </button>
+            <p id="video-message" class="text-sm text-center mt-2 text-gray-400">Please play the video to enable the training.</p>
+        </section>
+
+        <!-- Main Content Sections (Initially Hidden) --><div id="main-content" class="hidden opacity-0 transition-opacity duration-1000">
+
+            <!-- Section 1: Definition and Primary Function (The Barrier's Purpose) --><div id="section-1" class="bg-gray-800/80 p-6 rounded-xl shadow-lg mb-6">
+                <div class="card-header flex justify-between items-center py-2" onclick="toggleContent('content-1')">
+                    <h2 class="text-2xl font-bold text-poke-red">
+                        <!-- ADDED: flame.gif next to the number --><img src="flame.gif" alt="flame" class="flame-icon"> 1. The Firewall: Definition & Function
+                    </h2>
+                    <span class="text-3xl text-poke-orange" id="icon-1">▶</span>
+                </div>
+                <div id="content-1" class="hidden-content pt-4 border-t border-gray-700 mt-4">
+                    <p class="mb-4 text-gray-300">A Firewall is a security component that acts as a gatekeeper, filtering network traffic based on <b>predefined rules</b>.</p>
+                    <ul class="list-disc list-inside space-y-2 text-gray-200 ml-4">
+                        <li>
+                            <b><span class="text-1xl font-bold text-poke-yellow">Security Barrier:</span></b> Sits between your <b>Trusted Network</b> (e.g., home/office) and the <b>Untrusted Wilderness</b> (e.g., the Internet).
+                        </li>
+                        <li>
+                            <b><span class="text-1xl font-bold text-poke-yellow">Protection Goal:</span></b> Prevents unauthorized access, malware, and data breaches. Without one, access could be gained using almost any <b>protocol or application.</b>
+                        </li>
+                        <li>
+                            <b><span class="text-1xl font-bold text-poke-yellow">Traffic Management:</span></b> Examines both <b>incoming and outgoing</b> traffic and only allows packets to pass if they meet the approved rules.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 2: Implementation and Deployment Methods (Evolution Forms) --><div id="section-2" class="bg-gray-800/80 p-6 rounded-xl shadow-lg mb-6">
+                <div class="card-header flex justify-between items-center py-2" onclick="toggleContent('content-2')">
+                    <h2 class="text-2xl font-bold text-poke-red">
+                        <!-- ADDED: flame.gif next to the number --><img src="flame.gif" alt="flame" class="flame-icon"> 2. Deployment Methods: The Evolution Forms
+                    </h2>
+                    <span class="text-3xl text-poke-orange" id="icon-2">▶</span>
+                </div>
+                <div id="content-2" class="hidden-content pt-4 border-t border-gray-700 mt-4">
+                    <p class="mb-4 text-gray-300">Firewalls can be implemented as hardware, software, or a cloud service.</p>
+                    <dl class="space-y-4">
+                        <div class="border-l-4 border-poke-yellow pl-4">
+                            <dt class="text-xl font-semibold text-poke-yellow">Network-Based Firewall</dt>
+                            <dd class="text-gray-200 ml-2">
+                                <b>Implementation:</b> Typically a <b>hardware device</b> (rack-mounted unit).<br><br>
+                                <b>Purpose:</b> Protects the <b>entire network</b> at the perimeter (network edge).
+                            </dd>
+                        </div>
+                        <div class="border-l-4 border-poke-yellow pl-4">
+                            <dt class="text-xl font-semibold text-poke-yellow">Host-Based Firewall</dt>
+                            <dd class="text-gray-200 ml-2">
+                                <b>Implementation:</b> <b>Software</b> installed on a specific computer (host: laptop, server).<br><br>
+                                <b>Purpose:</b> Primarily protects that <b>specific system</b>. (Note: All home routers have basic firewall capabilities built-in.)
+                            </dd>
+                        </div>
+                        <div class="border-l-4 border-poke-yellow pl-4">
+                            <dt class="text-xl font-semibold text-poke-yellow">Cloud-Based Firewall (FWaaS)</dt>
+                            <dd class="text-gray-200 ml-2">
+                                <b>Implementation:</b> Known as Firewall as a Service (FWaaS). Configured via a web browser.<br><br>
+                                <b>Purpose:</b> Protects systems running <b>in the cloud</b>.
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Section 3: Methods of Protection and Filtering (The Attack Types) --><div id="section-3" class="bg-gray-800/80 p-6 rounded-xl shadow-lg mb-6">
+                <div class="card-header flex justify-between items-center py-2" onclick="toggleContent('content-3')">
+                    <h2 class="text-2xl font-bold text-poke-red">
+                        <!-- ADDED: flame.gif next to the number --><img src="flame.gif" alt="flame" class="flame-icon"> 3. Filtering Methods: The Attack Types
+                    </h2>
+                    <span class="text-3xl text-poke-orange" id="icon-3">▶</span>
+                </div>
+                <div id="content-3" class="hidden-content pt-4 border-t border-gray-700 mt-4">
+                    <p class="mb-4 text-gray-300">Firewalls inspect traffic using increasingly sophisticated methods to decide what to allow.</p>
+
+                    <div class="space-y-6">
+                        <div class="p-4 rounded-lg bg-gray-700 border-l-4 border-poke-orange">
+                            <h4 class="font-bold text-xl text-poke-yellow">Packet Filtering</h4>
+                            <p class="text-gray-300">
+                                <b>Basic Level:</b> Inspects packets based on header values like <b>IP address and Port number</b> (Layer 3/4).
+                                <br><br><b>Limitation:</b> Simple, fast, but has limited security functions as it only checks the surface of the packet....If it looks like a pokeball then it must be a pokeball!
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-lg bg-gray-700 border-l-4 border-poke-orange">
+                            <h4 class="font-bold text-xl text-poke-yellow">Stateful Inspection Firewall</h4>
+                            <p class="text-gray-300">
+                                <b>Better Security:</b> Tracks active, <b>established sessions</b> and often requires prior authentication. It provides <b>context</b> to determine if a packet is part of a legitimate connection. Ash gave me the pokeball so it must be a real pokeball!
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-lg bg-gray-700 border-l-4 border-poke-orange">
+                            <h4 class="font-bold text-xl text-poke-yellow">Next-Generation Firewall (NGFW)</h4>
+                            <p class="text-gray-300">
+                                <b>Highest Protection:</b> Includes advanced features that look <b>deep inside the packet (Deep Packet Inspection)</b> and application-level control. Hm... maybe I should open the pokeball to see what's inside...
+                                <ul class="list-disc list-inside space-y-2 text-gray-200 ml-4">
+                                    <li>Intrusion Detection/Prevention Systems (IDP/IDS)</li>
+                                    <li>Advanced malware filtering using known signatures</li>
+                                    <li>Can allow/block traffic based on the <b>*application*</b> (e.g., blocking remote access software) rather than just the port.</li>
+                                </ul>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Role in Network Security (Ports and Protocols) --><div id="section-4" class="bg-gray-800/80 p-6 rounded-xl shadow-lg mb-6">
+                <div class="card-header flex justify-between items-center py-2" onclick="toggleContent('content-4')">
+                    <h2 class="text-2xl font-bold text-poke-red">
+                        <!-- ADDED: flame.gif next to the number --><img src="flame.gif" alt="flame" class="flame-icon"> 4. Security Role: Ports and Protocol Protection
+                    </h2>
+                    <span class="text-3xl text-poke-orange" id="icon-4">▶</span>
+                </div>
+                <div id="content-4" class="hidden-content pt-4 border-t border-gray-700 mt-4">
+                    <p class="mb-4 text-gray-300">Firewalls manage communication by controlling which <b>Ports</b> and <b>Protocols</b> are permitted to communicate through the barrier.</p>
+                    <ul class="list-disc list-inside space-y-2 text-gray-200 ml-4">
+                        <li>
+                            <b><span class="text-1xl font-bold text-poke-yellow">Port Security:</span></b> You only allow ports applicable to the system. For example, if a system isn't a web server, you disable ports 80 (HTTP) and 443 (HTTPS) to prevent attackers from using those protocols.
+                        </li>
+                        <li>
+                            <b><span class="text-1xl font-bold text-poke-yellow">Protocol Filtering:</span></b> Rules can be set to allow only trusted traffic types, such as only allowing <b>TCP</b> connections.
+                        </li>
+                        <li>
+                            <b><span class="text-1xl font-bold text-poke-yellow">Remote Access:</span></b> Firewalls are crucial for remote work, allowing <b>*appropriate*</b> traffic (like VPN or remote administration) to systems in the cloud or office, while blocking all others.
+                        </li>
+                        <li>
+                            <b><span class="text-1xl font-bold text-poke-yellow">Proxy Function:</span></b> Some firewalls act as a <b>proxy</b>, sitting in the middle of a conversation, examining the request and the response before passing the data on.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 5: Configuration Best Practices (Trainer Tips) --><div id="section-5" class="bg-gray-800/80 p-6 rounded-xl shadow-lg mb-6">
+                <div class="card-header flex justify-between items-center py-2" onclick="toggleContent('content-5')">
+                    <h2 class="text-2xl font-bold text-poke-red">
+                        <!-- ADDED: flame.gif next to the number --><img src="flame.gif" alt="flame" class="flame-icon"> 5. Configuration: Top Trainer Tips
+                    </h2>
+                    <span class="text-3xl text-poke-orange" id="icon-5">▶</span>
+                </div>
+                <div id="content-5" class="hidden-content pt-4 border-t border-gray-700 mt-4">
+                    <p class="mb-4 text-gray-300">Maintaining a protected network requires diligence and adherence to security principles.</p>
+                    <ul class="list-disc list-inside space-y-2 text-gray-200 ml-4">
+                        <li>
+                            <b><span class="text-1xl font-bold text-poke-yellow">Principle of Least Privilege:</span></b> Only individuals who <b><i>must</i></b> have access to the firewall's physical device or configuration software should be given it.
+                        </li>
+                        <li>
+                            <b><span class="text-1xl font-bold text-poke-yellow">Regular Rule Checks:</span></b> New apps and services emerge constantly, so firewall rules must be </b>checked and tweaked regularly</b>.
+                        </li>
+                        <li>
+                            <b><span class="text-1xl font-bold text-poke-yellow">Enable IDP/IDS:</span></b> On NGFW models, <b>Intrusion Detection/Prevention Systems</b> should be enabled, as they can automatically detect and stop intrusion attempts.
+                        </li>
+                        <li>
+                            <b><span class="text-1xl font-bold text-poke-yellow">Traffic Control Strategy:</span></b> The overall configuration goal is simple: <b>Enable</b> the traffic you want, and <b>block</b> the traffic you don't want.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 6: IDS and IPS Clarification (The Watchful Flames) --><div id="section-6" class="bg-gray-800/80 p-6 rounded-xl shadow-lg mb-6">
+                <div class="card-header flex justify-between items-center py-2" onclick="toggleContent('content-6')">
+                    <h2 class="text-2xl font-bold text-poke-red">
+                        <!-- ADDED: flame.gif next to the number --><img src="flame.gif" alt="flame" class="flame-icon"> 6. IDS & IPS: Passive vs. Active
+                    </h2>
+                    <span class="text-3xl text-poke-orange" id="icon-6">▶</span>
+                </div>
+                <div id="content-6" class="hidden-content pt-4 border-t border-gray-700 mt-4">
+                    <p class="mb-4 text-gray-300">Intrusion Detection (IDS) and Prevention (IPS) systems are advanced defenses often found in NGFWs.</p>
+                    
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-lg bg-gray-700 border-l-4 border-poke-yellow">
+                            <h4 class="font-bold text-xl text-poke-yellow">Intrusion Detection System (IDS)</h4>
+                            <p class="text-gray-300">
+                                <b>Function: Passive Alert.</b> This system <b>detects</b> suspicious activity and only generates an <b>alert</b>. It monitors traffic but <b>does not stop</b> the threat.
+                                <br><br><b>Analogy:</b> A security camera that records a break-in and sends an alert, but doesn't stop the intruder.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-lg bg-gray-700 border-l-4 border-poke-yellow">
+                            <h4 class="font-bold text-xl text-poke-yellow">Intrusion Prevention System (IPS)</h4>
+                            <p class="text-gray-300">
+                                <b>Function: Active Prevention.</b> This system monitors traffic and takes <b>immediate action to block</b> threats (e.g., dropping malicious packets) before they reach their target.
+                                <br><br><b>Analogy:</b> A security guard who actively stops an intruder at the door.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <p class="mt-4 text-gray-400 text-sm">
+                        <b><span class="text-1xl font-bold text-poke-yellow">How they work:</span></b> Both use <b>Signature-based</b> (matching known threats) and <b>Anomaly-based</b> (flagging unusual behavior) methods to identify threats.
+                    </p>
+                </div>
+            </div>
+
+            <!-- NEW BUTTON SECTION: Converted link to button with ID for audio logic --><div class="mt-12 text-center">
+                <button id="challenge-btn" class="inline-block py-4 px-12 text-2xl font-bold rounded-xl bg-poke-orange text-poke-dark hover:bg-poke-yellow transition duration-300 shadow-xl shadow-poke-orange/50">
+                    To the next level!!
+                </button>
+            </div>
+
+        </div> <!-- End of main-content --><footer class="text-center mt-10 p-4 text-gray-400 border-t border-gray-700">
+            <p>"I want to take everything I learn, each day, and put it to use." - Ash Ketchum<span class="text-poke-red"> © 2025 Pokemon Training Academy</span></p>
+        </footer>
+    </div>
+
+    <script>
+        const videoElement = document.getElementById('training-video');
+        const continueButton = document.getElementById('video-continue-btn');
+        const mainContent = document.getElementById('main-content');
+        const challengeButton = document.getElementById('challenge-btn');
+
+        // Audio elements setup
+        const charmanderSound = new Audio("charmandercall.mp3");
+        const levelUpSound = new Audio("levelup.mp3");
+
+        // --- Video Logic ---
+        videoElement.addEventListener('play', () => {
+            continueButton.disabled = false;
+            document.getElementById('video-message').textContent = "Video playing. Click to continue when ready!";
+        }, { once: true });
+
+        setTimeout(() => {
+            if (continueButton.disabled) { // Only if not already enabled by 'play' event
+                continueButton.disabled = false;
+                document.getElementById('video-message').textContent = "Watch the video before continuing with your training!";
+            }
+        }, 3000);
+
+        function unlockContent() {
+            charmanderSound.play().catch(error => { 
+                console.warn("Could not play charmandercall.mp3:", error);
+            });
+
+            document.getElementById('video-section').classList.add('hidden');
+            
+            mainContent.classList.remove('hidden');
+            mainContent.classList.add('opacity-100');
+        }
+
+        // --- Challenge Button Logic with Delay ---
+        challengeButton.addEventListener('click', () => {
+            challengeButton.disabled = true; // Disable button during the transition
+
+            levelUpSound.play().then(() => {
+                setTimeout(() => {
+                    window.location.href = 'classify.html';
+                }, 750); // 500ms delay
+            }).catch(error => {
+                console.warn("Could not play levelup.mp3:", error);
+                window.location.href = 'classify.html'; // Fallback: Redirect immediately if audio fails
+            });
+        });
+
+        // --- Interactive Card Logic ---
+        function toggleContent(contentId) {
+            const content = document.getElementById(contentId);
+            const iconId = 'icon-' + contentId.split('-')[1];
+            const icon = document.getElementById(iconId);
+
+            const isHidden = content.classList.contains('hidden-content');
+
+            document.querySelectorAll('.visible-content').forEach(el => {
+                if (el.id !== contentId) {
+                    el.classList.remove('visible-content');
+                    el.classList.add('hidden-content');
+                    const otherIconId = 'icon-' + el.id.split('-')[1];
+                    document.getElementById(otherIconId).textContent = '▶';
+                }
+            });
+
+
+            if (isHidden) {
+                content.classList.remove('hidden-content');
+                content.classList.add('visible-content');
+                icon.textContent = '▼';
+            } else {
+                content.classList.remove('visible-content');
+                content.classList.add('hidden-content'); 
+                icon.textContent = '▶';
+            }
+        }
+    </script>
+</body>
+</html>

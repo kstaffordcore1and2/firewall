@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firewall Training: Drag & Drop Challenge</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use a Pokémon Fire-Type inspired color scheme and the Inter font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'poke-red': '#D63431', // Primary Fire Red
+                        'poke-orange': '#FF8000', // Accent Orange
+                        'poke-yellow': '#FFD700', // Glow Yellow
+                        'poke-dark': '#1F2937', // Dark Grey/Background
+                        'poke-light': '#F9FAFB', // Light Background
+                        'correct': '#34D399', // Green for correct
+                        'incorrect': '#F87171', // Red for incorrect
+                        'round2-blue': '#4F46E5', // New color for Round 2
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 1. Add Charmelon background image */
+        body {
+            background-image: url('charmeleon.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+        }
+
+        /* Custom scrollbar */
+        body::-webkit-scrollbar { width: 10px; }
+        body::-webkit-scrollbar-track { background: #1F2937; }
+        body::-webkit-scrollbar-thumb { background: #D63431; border-radius: 5px; }
+
+        /* Styles for draggable items (The "Fire Cards") */
+        .draggable-card {
+            cursor: grab;
+            transition: transform 0.1s ease-out, opacity 0.3s ease-in-out;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        .draggable-card:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+        }
+
+        /* Styles for drop zones (The "Training Slots") */
+        .drop-zone {
+            min-height: 8rem;
+            border-style: dashed;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        /* Style when a draggable item hovers over a drop zone */
+        .drag-over {
+            background-color: rgba(255, 215, 0, 0.1);
+            border-color: #FFD700;
+        }
+    </style>
+</head>
+<body class="bg-poke-dark min-h-screen text-poke-light font-sans p-4 sm:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="text-center mb-8 p-6 rounded-xl bg-poke-red shadow-2xl shadow-poke-orange/50">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-white">
+                <span class="inline-block transform rotate-6">🔥</span> Firewall Training: Drag & Drop Challenge
+            </h1>
+            <p class="mt-2 text-poke-yellow text-lg">Match the security features to the correct Firewall Type, Filtering Method, or Practice!</p>
+        </header>
+
+        <!-- Game Area -->
+        <main class="space-y-10">
+            
+            <!-- Draggable Items Pool -->
+            <section id="draggable-pool" class="bg-gray-800 p-6 rounded-xl shadow-inner shadow-gray-900">
+                <!-- 4. Add flame.gif next to "Fire Cards" -->
+                <h2 class="text-xl font-bold text-poke-orange mb-4 border-b border-gray-700 pb-2 flex items-center">
+                    Fire Cards (Drag these to the slots below) <img src="flame.gif" alt="Fire Flame" class="ml-2 w-6 h-6 inline-block">
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="cards-container">
+                    
+                    <!-- Round 1 Cards (6) -->
+                    <div id="card-state" class="draggable-card p-3 rounded-lg bg-poke-orange text-poke-dark font-semibold text-center" draggable="true" data-target="Stateful-Inspection" data-round="1">
+                        Only allows traffic from an <b>established, approved session</b>
+                    </div>
+                    <div id="card-host" class="draggable-card p-3 rounded-lg bg-poke-orange text-poke-dark font-semibold text-center" draggable="true" data-target="Host-Based" data-round="1">
+                        Software that protects a <b>Single Device</b>
+                    </div>
+                    <div id="card-cloud" class="draggable-card p-3 rounded-lg bg-poke-orange text-poke-dark font-semibold text-center" draggable="true" data-target="Cloud-Based" data-round="1">
+                        <b>Firewall-as-a-Service (FWaaS)</b>
+                    </div>
+                    <div id="card-net" class="draggable-card p-3 rounded-lg bg-poke-orange text-poke-dark font-semibold text-center" draggable="true" data-target="Network-Based" data-round="1">
+                        Protects an <b>Entire Network Perimeter</b>
+                    </div>
+                    <div id="card-packet" class="draggable-card p-3 rounded-lg bg-poke-orange text-poke-dark font-semibold text-center" draggable="true" data-target="Packet-Filtering" data-round="1">
+                        Filters only by <b>IP address and Port number</b>
+                    </div>
+                                        <div id="card-ngfw" class="draggable-card p-3 rounded-lg bg-poke-orange text-poke-dark font-semibold text-center" draggable="true" data-target="NGFW" data-round="1">
+                        Uses <b>Deep Packet Inspection</b> and <b>IDS/IPS</b>
+                    </div>
+
+                    <!-- Round 2 Cards (6) - Initially hidden via JS/CSS -->
+                    <div id="card-vpn" class="draggable-card p-3 rounded-lg bg-round2-blue text-white font-semibold text-center hidden" draggable="true" data-target="Advanced-Cap" data-round="2">
+                        Acts as a <b>VPN Concentrator</b>
+                    </div>
+                    <div id="card-privilege" class="draggable-card p-3 rounded-lg bg-round2-blue text-white font-semibold text-center hidden" draggable="true" data-target="Best-Practice" data-round="2">
+                        Follow the <b>Principle of Least Privilege</b>
+                    </div>
+                    <div id="card-proxy" class="draggable-card p-3 rounded-lg bg-round2-blue text-white font-semibold text-center hidden" draggable="true" data-target="Advanced-Cap" data-round="2">
+                        Sits in the middle as a <b>Proxy</b> server
+                    </div>
+                    <div id="card-gaming" class="draggable-card p-3 rounded-lg bg-round2-blue text-white font-semibold text-center hidden" draggable="true" data-target="Real-World" data-round="2">
+                        Blocking <b>gaming traffic</b> on a school network
+                    </div>
+                    <div id="card-port" class="draggable-card p-3 rounded-lg bg-round2-blue text-white font-semibold text-center hidden" draggable="true" data-target="Real-World" data-round="2">
+                        Decisions based on <b>Port 443</b> vs. Port 80
+                    </div>
+                    <div id="card-review" class="draggable-card p-3 rounded-lg bg-round2-blue text-white font-semibold text-center hidden" draggable="true" data-target="Best-Practice" data-round="2">
+                        Conducting <b>Regular Rule Reviews</b>
+                    </div>
+
+                </div>
+                <div id="message-box" class="mt-4 p-3 bg-gray-700 rounded-lg text-center text-lg font-bold hidden"></div>
+            </section>
+
+            <!-- Drop Zones Section 1: Firewall Types & Filtering Methods (Round 1) -->
+            <section id="round-1-zones" class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                <!-- 4. Add flame.gif next to "Round 1" -->
+                <h2 class="text-2xl font-bold text-poke-red mb-4 border-b border-poke-red pb-2 flex items-center">
+                    Round 1: Type & Method Identification (6 Cards) <img src="flame.gif" alt="Fire Flame" class="ml-2 w-8 h-8 inline-block">
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div id="zone-Network-Based" data-accept="Network-Based" data-round="1" class="drop-zone p-4 rounded-lg border-2 border-poke-yellow bg-gray-900 text-center flex flex-col justify-center items-center">
+                        <p class="text-xl font-bold text-poke-yellow mb-2">Network-Based</p>
+                        <p class="text-gray-500 italic text-sm">Drop a Type card here</p>
+                    </div>
+                    <div id="zone-Host-Based" data-accept="Host-Based" data-round="1" class="drop-zone p-4 rounded-lg border-2 border-poke-yellow bg-gray-900 text-center flex flex-col justify-center items-center">
+                        <p class="text-xl font-bold text-poke-yellow mb-2">Host-Based</p>
+                        <p class="text-gray-500 italic text-sm">Drop a Type card here</p>
+                    </div>
+                    <div id="zone-Cloud-Based" data-accept="Cloud-Based" data-round="1" class="drop-zone p-4 rounded-lg border-2 border-poke-yellow bg-gray-900 text-center flex flex-col justify-center items-center">
+                        <p class="text-xl font-bold text-poke-yellow mb-2">Cloud-Based</p>
+                        <p class="text-gray-500 italic text-sm">Drop a Type card here</p>
+                    </div>
+                </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div id="zone-Packet-Filtering" data-accept="Packet-Filtering" data-round="1" class="drop-zone p-4 rounded-lg border-2 border-poke-yellow bg-gray-900 text-center flex flex-col justify-center items-center">
+                        <p class="text-xl font-bold text-poke-yellow mb-2">Packet Filtering</p>
+                        <p class="text-gray-500 italic text-sm">Drop a Method card here</p>
+                    </div>
+                    <div id="zone-Stateful-Inspection" data-accept="Stateful-Inspection" data-round="1" class="drop-zone p-4 rounded-lg border-2 border-poke-yellow bg-gray-900 text-center flex flex-col justify-center items-center">
+                        <p class="text-xl font-bold text-poke-yellow mb-2">Stateful Inspection</p>
+                        <p class="text-gray-500 italic text-sm">Drop a Method card here</p>
+                    </div>
+                    <div id="zone-NGFW" data-accept="NGFW" data-round="1" class="drop-zone p-4 rounded-lg border-2 border-poke-yellow bg-gray-900 text-center flex flex-col justify-center items-center">
+                        <p class="text-xl font-bold text-poke-yellow mb-2">NGFW</p>
+                        <p class="text-gray-500 italic text-sm">Drop a Method card here</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Drop Zones Section 2: Advanced Capabilities & Practices (Round 2) -->
+            <section id="round-2-zones" class="bg-gray-800 p-6 rounded-xl shadow-lg hidden">
+                <h2 class="text-2xl font-bold text-round2-blue mb-4 border-b border-round2-blue pb-2">Round 2: Application & Best Practice (6 Cards)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div id="zone-Advanced-Cap" data-accept="Advanced-Cap" data-round="2" class="drop-zone p-4 rounded-lg border-2 border-round2-blue bg-gray-900 text-center flex flex-col justify-center items-center">
+                        <p class="text-xl font-bold text-round2-blue mb-2">Advanced Capabilities</p>
+                        <p class="text-gray-500 italic text-sm">Drop two cards here</p>
+                        <div class="flex flex-col space-y-1 mt-2" data-slot="1"></div>
+                        <div class="flex flex-col space-y-1 mt-2" data-slot="2"></div>
+                    </div>
+                    <div id="zone-Real-World" data-accept="Real-World" data-round="2" class="drop-zone p-4 rounded-lg border-2 border-round2-blue bg-gray-900 text-center flex flex-col justify-center items-center">
+                        <p class="text-xl font-bold text-round2-blue mb-2">Real-World Scenarios</p>
+                        <p class="text-gray-500 italic text-sm">Drop two cards here</p>
+                        <div class="flex flex-col space-y-1 mt-2" data-slot="1"></div>
+                        <div class="flex flex-col space-y-1 mt-2" data-slot="2"></div>
+                    </div>
+                    <div id="zone-Best-Practice" data-accept="Best-Practice" data-round="2" class="drop-zone p-4 rounded-lg border-2 border-round2-blue bg-gray-900 text-center flex flex-col justify-center items-center">
+                        <p class="text-xl font-bold text-round2-blue mb-2">Essential Practices</p>
+                        <p class="text-gray-500 italic text-sm">Drop two cards here</p>
+                        <div class="flex flex-col space-y-1 mt-2" data-slot="1"></div>
+                        <div class="flex flex-col space-y-1 mt-2" data-slot="2"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Control Buttons -->
+            <div class="text-center flex justify-center space-x-4">
+                <button id="reset-btn" onclick="resetGame()" class="py-3 px-8 text-lg font-semibold rounded-lg bg-poke-red text-white hover:bg-poke-orange transition duration-300 shadow-md shadow-poke-red/50">
+                    Reset Challenge
+                </button>
+                <!-- Changed from <a> to <button> and added onclick handler for sound/delay -->
+                <button id="continue-btn" onclick="handleContinue(event)" class="py-3 px-8 text-lg font-semibold rounded-lg bg-poke-yellow text-poke-dark hover:bg-poke-orange transition duration-300 shadow-md shadow-poke-yellow/50 hidden">
+                    Continue to Final Challenge ➡️
+                </button>
+            </div>
+        </main>
+
+        <footer class="text-center mt-10 p-4 text-gray-400 border-t border-gray-700">
+            <p>Pika pika? - Pikachu <span class="text-poke-red"> © 2025 Pokemon Training Academy</span></p>
+        </footer>
+    </div>
+
+    <script>
+        const cardPool = document.getElementById('cards-container');
+        const cards = document.querySelectorAll('.draggable-card');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        const messageBox = document.getElementById('message-box');
+        const round1Zones = document.querySelectorAll('#round-1-zones .drop-zone');
+        const round2Zones = document.querySelectorAll('#round-2-zones .drop-zone');
+        const round2Section = document.getElementById('round-2-zones');
+        const round2Cards = document.querySelectorAll('[data-round="2"]');
+        const resetButton = document.getElementById('reset-btn');
+        const continueButton = document.getElementById('continue-btn');
+
+        // 2. Setup Audio Elements
+        const charmeleonCry = new Audio('charmeleon_cry.mp3');
+        const levelUpSound = new Audio('levelup.mp3');
+        let initialInteraction = false;
+        
+        let correctDropsRound1 = 0;
+        const totalDropsRound1 = 6;
+        let correctDropsRound2 = 0;
+        const totalDropsRound2 = 6;
+        let currentRound = 1;
+
+        // Function to handle initial interaction and play sound
+        function handleInitialInteraction() {
+            if (!initialInteraction) {
+                // Attempt to play the sound
+                charmeleonCry.play().catch(e => console.error("Initial audio playback failed:", e));
+                initialInteraction = true;
+                // Clean up listeners after first interaction
+                document.removeEventListener('click', handleInitialInteraction);
+                document.removeEventListener('keydown', handleInitialInteraction);
+                
+                // Note: The dragstart listeners are set with { once: true } in window.onload,
+                // so the browser handles their automatic cleanup after the first time they fire.
+            }
+        }
+        
+        // 3. Function to play levelup sound and navigate with a delay
+        function handleContinue(e) {
+            e.preventDefault(); // Stop default button action (which would be nothing, but good practice)
+            
+            // Play the levelup sound
+            levelUpSound.play().catch(error => {
+                console.error("Levelup audio playback error, navigating immediately:", error);
+                // Fallback: navigate immediately if audio fails to play
+                window.location.href = 'final.html';
+                return;
+            });
+
+            // Delay navigation to allow sound to play (1.5 seconds)
+            setTimeout(() => {
+                window.location.href = 'final.html';
+            }, 1500); 
+        }
+        
+        // --- Game Setup and Reset ---
+        function resetGame() {
+            correctDropsRound1 = 0;
+            correctDropsRound2 = 0;
+            currentRound = 1;
+            messageBox.classList.add('hidden');
+            
+            // Reset button visibility
+            resetButton.classList.remove('hidden');
+            continueButton.classList.add('hidden');
+            
+            // Move all cards back to the pool and reset styling/attributes
+            cards.forEach(card => {
+                cardPool.appendChild(card);
+                card.setAttribute('draggable', 'true');
+                // Reset card colors based on round
+                if (card.getAttribute('data-round') === '1') {
+                    card.classList.remove('bg-correct', 'text-white');
+                    card.classList.add('bg-poke-orange', 'text-poke-dark');
+                    card.classList.remove('hidden'); // Ensure R1 cards are visible
+                } else {
+                    // Hide R2 cards at the start
+                    card.classList.remove('bg-correct', 'text-white');
+                    card.classList.add('bg-round2-blue', 'text-white');
+                    card.classList.add('hidden');
+                }
+            });
+
+            // Reset Round 1 drop zones
+            round1Zones.forEach(zone => {
+                zone.classList.remove('border-correct', 'border-incorrect');
+                zone.classList.add('border-poke-yellow');
+                const zoneName = zone.id.replace('zone-', '').replace('-', ' ');
+                zone.innerHTML = `
+                    <p class="text-xl font-bold text-poke-yellow mb-2">${zoneName}</p>
+                    <p class="text-gray-500 italic text-sm">Drop a ${zone.id.includes('Based') ? 'Type' : 'Method'} card here</p>
+                `;
+            });
+            
+            // Reset Round 2 drop zones and hide section
+            round2Section.classList.add('hidden');
+            round2Zones.forEach(zone => {
+                zone.classList.remove('border-correct', 'border-incorrect');
+                zone.classList.add('border-round2-blue');
+                const zoneName = zone.id.replace('zone-', '').replace('-', ' ');
+                zone.innerHTML = `
+                    <p class="text-xl font-bold text-round2-blue mb-2">${zoneName}</p>
+                    <p class="text-gray-500 italic text-sm">Drop two cards here</p>
+                    <div class="flex flex-col space-y-1 mt-2" data-slot="1"></div>
+                    <div class="flex flex-col space-y-1 mt-2" data-slot="2"></div>
+                `;
+            });
+        }
+        
+        // --- Drag/Drop Logic ---
+        cards.forEach(card => {
+            card.addEventListener('dragstart', (e) => {
+                if (e.target.getAttribute('draggable') === 'true') {
+                    e.dataTransfer.setData('text/plain', e.target.id);
+                    e.target.classList.add('opacity-50');
+                } else {
+                    e.preventDefault(); // Prevent dragging if not draggable
+                }
+            });
+            card.addEventListener('dragend', (e) => {
+                e.target.classList.remove('opacity-50');
+            });
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const draggedCardId = e.dataTransfer.getData('text/plain');
+                const draggedCard = document.getElementById(draggedCardId);
+                
+                // Safety check for null card (if drag starts outside a card)
+                if (!draggedCard) return; 
+
+                const cardRound = parseInt(draggedCard.getAttribute('data-round'));
+                const zoneRound = parseInt(zone.getAttribute('data-round'));
+                
+                // Only allow drag-over effect if the rounds match and it's not full
+                if (cardRound === zoneRound) {
+                     if (zoneRound === 1 && !zone.querySelector('.draggable-card')) {
+                         zone.classList.add('drag-over');
+                     } else if (zoneRound === 2 && zone.querySelectorAll('.draggable-card').length < 2) {
+                         zone.classList.add('drag-over');
+                     }
+                }
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+
+                const draggedCardId = e.dataTransfer.getData('text/plain');
+                const draggedCard = document.getElementById(draggedCardId);
+                
+                if (!draggedCard) return; // Safety check
+
+                const cardTargetName = draggedCard.getAttribute('data-target');
+                const cardRound = parseInt(draggedCard.getAttribute('data-round'));
+                const targetZoneName = zone.getAttribute('data-accept');
+                const zoneRound = parseInt(zone.getAttribute('data-round'));
+                
+                if (cardRound !== zoneRound || cardTargetName !== targetZoneName) {
+                    // Incorrect round or mismatch
+                    showMessage('Incorrect! This card belongs to a different round or category.', 'incorrect');
+                    draggedCard.classList.add('border-4', 'border-incorrect');
+                    setTimeout(() => {
+                        draggedCard.classList.remove('border-4', 'border-incorrect');
+                    }, 500);
+                    return;
+                }
+                
+                // --- Round 1 Logic (Single Slot) ---
+                if (zoneRound === 1) {
+                    if (zone.querySelector('.draggable-card')) {
+                        showMessage('Slot occupied! You can only place one card here.', 'incorrect');
+                        return;
+                    }
+
+                    // Correct drop for Round 1
+                    handleCorrectDrop(draggedCard, zone, 'poke-orange', 'poke-yellow');
+                    correctDropsRound1++;
+                    
+                    // Clear the placeholder text
+                    const placeholder = zone.querySelector('.text-gray-500');
+                    if (placeholder) placeholder.remove();
+
+                    checkWinCondition();
+                } 
+                
+                // --- Round 2 Logic (Double Slot) ---
+                else if (zoneRound === 2) {
+                    if (zone.querySelectorAll('.draggable-card').length >= 2) {
+                         showMessage('This zone is full (max 2 cards)!', 'incorrect');
+                         return;
+                    }
+
+                    // Correct drop for Round 2
+                    handleCorrectDrop(draggedCard, zone, 'round2-blue', 'round2-blue');
+                    correctDropsRound2++;
+                    
+                    // Find the next available slot placeholder
+                    const slotElements = [zone.querySelector('[data-slot="1"]'), zone.querySelector('[data-slot="2"]')];
+                    let targetSlot = null;
+
+                    if (slotElements[0] && slotElements[0].children.length === 0) {
+                        targetSlot = slotElements[0];
+                    } else if (slotElements[1] && slotElements[1].children.length === 0) {
+                        targetSlot = slotElements[1];
+                    }
+
+                    if (targetSlot) {
+                        // Clear the placeholder text if it's the first card
+                        const placeholder = zone.querySelector('.text-gray-500');
+                        if (placeholder) placeholder.remove();
+
+                        targetSlot.appendChild(draggedCard);
+                        showMessage('Correct match! 🔥', 'correct');
+                    }
+                    
+                    checkWinCondition();
+                }
+            });
+        });
+        
+        // Helper function for correct drops
+        function handleCorrectDrop(card, zone, cardColor, borderColor) {
+            card.setAttribute('draggable', 'false');
+            // Remove all existing color classes safely
+            card.classList.remove('bg-poke-orange', 'bg-round2-blue', 'text-white', 'text-poke-dark', 'hidden'); 
+            card.classList.add('bg-correct', 'text-white');
+            
+            if (card.getAttribute('data-round') === '1') {
+                 zone.appendChild(card);
+                 zone.classList.remove('border-' + borderColor);
+                 zone.classList.add('border-correct');
+            } else if (card.getAttribute('data-round') === '2') {
+                 // For Round 2, the slot logic handles placement, but we update the zone's border
+                 zone.classList.remove('border-round2-blue');
+                 // Only set to correct border if both slots are full
+                 if (zone.querySelectorAll('.draggable-card').length + 1 === 2) {
+                     zone.classList.add('border-correct');
+                 }
+            }
+        }
+
+
+        function showMessage(msg, type) {
+            messageBox.textContent = msg;
+            messageBox.classList.remove('hidden', 'bg-correct', 'bg-incorrect', 'bg-poke-yellow', 'text-poke-dark', 'text-white');
+            if (type === 'correct') {
+                messageBox.classList.add('bg-correct', 'text-poke-dark');
+            } else if (type === 'incorrect') {
+                messageBox.classList.add('bg-incorrect', 'text-poke-dark');
+            } else if (type === 'win') {
+                messageBox.classList.add('bg-poke-yellow', 'text-poke-dark');
+            }
+            // Hide the message after a short delay, but keep win message visible
+            if (type !== 'win') {
+                 setTimeout(() => {
+                     messageBox.classList.add('hidden');
+                 }, 1500);
+            }
+            
+        }
+
+        function checkWinCondition() {
+            if (currentRound === 1 && correctDropsRound1 === totalDropsRound1) {
+                // Round 1 Complete! Transition to Round 2
+                currentRound = 2;
+                setTimeout(() => {
+                    showMessage('ROUND 1 COMPLETE! You\'ve unlocked Advanced Training (Round 2)! 🚀', 'win');
+                    
+                    // Hide R1 cards from the pool (they are already in zones)
+                    document.querySelectorAll('[data-round="1"]').forEach(card => card.classList.add('hidden')); 
+                    
+                    // Show R2 cards in the pool
+                    round2Cards.forEach(card => card.classList.remove('hidden'));
+                    
+                    // Show R2 drop zones
+                    round2Section.classList.remove('hidden');
+                }, 500);
+                
+            } else if (currentRound === 2 && correctDropsRound2 === totalDropsRound2) {
+                // All Rounds Complete! Reveal continue button
+                setTimeout(() => {
+                    showMessage('CHALLENGE MASTERED! You earned the Master Fire Badge! 🎉', 'win');
+                    
+                    // HIDE the reset button and SHOW the continue button
+                    resetButton.classList.add('hidden');
+                    continueButton.classList.remove('hidden');
+
+                }, 500);
+            }
+        }
+
+        // Initial setup for playability
+        window.onload = function() {
+            resetGame();
+            // 2. Attach the initial sound handler to the document body
+            document.addEventListener('click', handleInitialInteraction, { once: true });
+            document.addEventListener('keydown', handleInitialInteraction, { once: true });
+            
+            // --- MODIFIED SECTION: Attach the initial sound handler to the dragstart event of each card ---
+            // This ensures the sound plays on the very first drag interaction.
+            cards.forEach(card => {
+                card.addEventListener('dragstart', handleInitialInteraction, { once: true }); 
+            });
+            // ---------------------------------------------------------------------------------------------
+        };
+    </script>
+</body>
+</html>

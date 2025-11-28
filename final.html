@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You Are the Firewall! - Decision Challenge</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js is no longer needed for the specific MP3s, but we'll keep it simple by using standard Audio elements. -->
+    
+    <!-- Configure Tailwind with the Fire theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'poke-red': '#D63431', // Primary Fire Red
+                        'poke-orange': '#FF8000', // Accent Orange
+                        'poke-yellow': '#FFD700', // Glow Yellow
+                        'poke-dark': '#1F2937', // Dark Grey/Background
+                        'poke-light': '#F9FAFB', // Light Background
+                        'correct': '#34D399', // Green for correct
+                        'incorrect': '#F87171', // Red for incorrect
+                        'round-mode': '#4F46E5', // Blue for rules/mode
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 1. Charizard Background Image */
+        .charizard-bg {
+            /* Using the uploaded charizard.png */
+            background-image: url('charizard.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* Custom styles for the card effect and shadow */
+        .traffic-card {
+            min-height: 12rem;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+        }
+        .decision-btn {
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .decision-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<!-- Apply Charizard background class and set up one-time click listener -->
+<!-- 2. The first interaction sound is handled here. -->
+<body class="charizard-bg min-h-screen text-poke-light font-sans p-4 sm:p-8" onclick="handleFirstInteraction(event)">
+
+    <!-- Audio Elements (Hidden) -->
+    <audio id="charizard-roar" src="charizard_roar.mp3" preload="auto"></audio>
+    <audio id="pokemon-catch" src="bw_pokemon_catch.mp3" preload="auto"></audio>
+    <audio id="pikachu-sound" src="pickachu.mp3" preload="auto"></audio>
+
+    <!-- 4. Pikachu Easter Egg (Discreetly positioned) -->
+    <img id="pikachu-egg" 
+         src="pikachu.gif" 
+         alt="Pikachu Easter Egg"
+         class="absolute bottom-4 right-4 w-12 h-12 opacity-50 hover:opacity-100 transition-opacity duration-500 cursor-pointer rounded-full"
+         onclick="playPikachuSound(event)"
+         onerror="this.style.display='none'">
+
+    <div class="max-w-4xl mx-auto backdrop-blur-sm bg-poke-dark/60 rounded-2xl shadow-2xl p-4 sm:p-8">
+        <header class="text-center mb-8 p-6 rounded-xl bg-poke-red shadow-2xl shadow-poke-orange/50">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-white">
+                <span class="inline-block transform rotate-6">🛡️</span> You Are the Firewall!
+            </h1>
+            <p class="mt-2 text-poke-yellow text-lg">Decide to ALLOW or BLOCK network traffic based on the current Firewall Mode.</p>
+        </header>
+
+        <!-- Scoreboard and Status -->
+        <div class="flex justify-between items-center bg-gray-800 p-4 rounded-xl mb-6 shadow-md shadow-gray-700">
+            <div class="text-xl font-bold">
+                Round: <span id="current-round-display" class="text-poke-yellow">1</span> / 3
+            </div>
+            <div class="text-xl font-bold">
+                Score: <span id="score-display" class="text-correct">0</span> / <span id="max-score-display" class="text-poke-yellow">0</span>
+            </div>
+            <div class="text-xl font-bold">
+                Card: <span id="card-index-display" class="text-poke-orange">0</span> / 9
+            </div>
+        </div>
+
+        <!-- Main Game Area -->
+        <main class="bg-gray-700 p-6 rounded-xl shadow-2xl space-y-6">
+            
+            <!-- Firewall Rules Display -->
+            <div class="bg-round-mode p-4 rounded-lg text-center shadow-lg">
+                <h2 id="mode-title" class="text-2xl font-bold text-white mb-2">MODE: Packet Filtering</h2>
+                <p id="mode-rules" class="text-gray-200 text-sm italic">Rule: Allow Port 80 (HTTP) and Port 443 (HTTPS). Block all other ports.</p>
+            </div>
+
+            <!-- Traffic Card Display -->
+            <div id="traffic-card" class="traffic-card bg-poke-light text-poke-dark p-6 rounded-xl text-center flex flex-col justify-center items-center">
+                <p id="card-content" class="text-2xl font-bold animate-pulse">Click Start Challenge to begin...</p>
+                <div id="feedback-box" class="mt-4 p-2 rounded font-semibold hidden"></div>
+            </div>
+
+            <!-- Decision Buttons -->
+            <div id="decision-buttons" class="flex justify-center space-x-4">
+                <button id="allow-btn" onclick="checkAnswer('Allow')" class="decision-btn py-4 px-10 text-xl font-bold rounded-xl bg-correct text-white hover:bg-green-400 shadow-lg shadow-correct/50 disabled:opacity-50" disabled>
+                    ALLOW
+                </button>
+                <button id="block-btn" onclick="checkAnswer('Block')" class="decision-btn py-4 px-10 text-xl font-bold rounded-xl bg-incorrect text-white hover:bg-red-400 shadow-lg shadow-incorrect/50 disabled:opacity-50" disabled>
+                    BLOCK
+                </button>
+            </div>
+            
+            <!-- Start/Next Button -->
+            <div class="text-center pt-4">
+                <button id="start-btn" onclick="advanceGame()" class="py-3 px-8 text-xl font-semibold rounded-lg bg-poke-orange text-poke-dark hover:bg-poke-yellow transition duration-300 shadow-md shadow-poke-orange/50">
+                    Start Challenge
+                </button>
+            </div>
+        </main>
+
+        <footer class="text-center mt-10 p-4 text-gray-400 border-t border-gray-700">
+            <p>It's times like these that I wish I had been named Bob. - Ash Ketchum <span class="text-poke-red">© 2025 Pokemon Training Academy</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Updated traffic data with specific descriptions for EACH round
+        const trafficData = [
+            { 
+                text: "HTTPS Traffic — Port 443 — IXL Website", 
+                r1: "Allow", desc1: "Allowed because Port 443 is explicitly on the 'Allow' list.",
+                r2: "Allow", desc2: "Allowed because it is a standard established connection.",
+                r3: "Allow", desc3: "Allowed because IXL is recognized as a legitimate educational application."
+            },
+            { 
+                text: "Game Traffic — Port 443 — Fortnite Login", 
+                r1: "Allow", desc1: "Allowed because Packet Filtering only looks at Port 443, which is open.",
+                r2: "Allow", desc2: "Allowed because Stateful Inspection sees a valid handshake, unaware it is a game.",
+                r3: "Block", desc3: "BLOCKED! The Next-Gen Firewall inspected the payload and detected the 'Fortnite' application signature."
+            },
+            { 
+                text: "SSH Remote Connection — Port 22 — Administrator", 
+                r1: "Block", desc1: "Blocked because Port 22 is NOT on the allowed list (only 80 and 443 are).",
+                r2: "Block", desc2: "Blocked because this is a 'New' incoming connection from the outside.",
+                r3: "Allow", desc3: "Allowed because the NGFW identified the user as an 'Authorized Admin' regardless of the port."
+            },
+            { 
+                text: "Malware File Download — Unknown Source", 
+                r1: "Allow", desc1: "Allowed because Packet Filtering cannot see inside the packet to detect malware.",
+                r2: "Allow", desc2: "Allowed because the connection state is valid, even if the content is malicious.",
+                r3: "Block", desc3: "BLOCKED! The NGFW scanned the file contents and matched a known Malware signature."
+            },
+            { 
+                text: "Student Laptop → Google Classroom Website", 
+                r1: "Allow", desc1: "Allowed because it uses standard HTTP/HTTPS ports.",
+                r2: "Allow", desc2: "Allowed because the connection was initiated from INSIDE the network (Trusted).",
+                r3: "Allow", desc3: "Allowed as a recognized, high-reputation educational application."
+            },
+            { 
+                text: "Remote Desktop App — Port 443 — Suspicious", 
+                r1: "Allow", desc1: "Allowed because it is sneaking through on Port 443 (which is open).",
+                r2: "Allow", desc2: "Allowed because the session handshake appears valid.",
+                r3: "Block", desc3: "BLOCKED! The NGFW realized this wasn't web traffic, but a Remote Desktop app trying to hide."
+            },
+            { 
+                text: "DNS Request — Port 53 — Normal Operation", 
+                r1: "Block", desc1: "Blocked because Port 53 is not on your simple Allow List.",
+                r2: "Allow", desc2: "Allowed because Stateful firewalls recognize DNS as an essential protocol for internal requests.",
+                r3: "Allow", desc3: "Allowed because it is recognized as standard network infrastructure traffic."
+            },
+            { 
+                text: "Unauthorized User Trying to Access School Server (Port 22)", 
+                r1: "Block", desc1: "Blocked because Port 22 is closed.",
+                r2: "Block", desc2: "Blocked because it is an unsolicited New incoming request.",
+                r3: "Block", desc3: "BLOCKED! Identity verification failed. This user is not in the Authorized Group."
+            },
+            { 
+                text: "Cloud VM Admin Request — Teacher", 
+                r1: "Allow", desc1: "Allowed because it uses Port 443.",
+                r2: "Allow", desc2: "Allowed because it is an established session.",
+                r3: "Allow", desc3: "Allowed because the user identity 'Teacher' has permission to access Cloud Resources."
+            }
+        ];
+
+        // DOM Elements
+        const modeTitleEl = document.getElementById('mode-title');
+        const modeRulesEl = document.getElementById('mode-rules');
+        const cardContentEl = document.getElementById('card-content');
+        const feedbackBoxEl = document.getElementById('feedback-box');
+        const startBtn = document.getElementById('start-btn');
+        const allowBtn = document.getElementById('allow-btn');
+        const blockBtn = document.getElementById('block-btn');
+        const currentRoundDisplay = document.getElementById('current-round-display');
+        const scoreDisplay = document.getElementById('score-display');
+        const maxScoreDisplay = document.getElementById('max-score-display');
+        const cardIndexDisplay = document.getElementById('card-index-display');
+        const trafficCardEl = document.getElementById('traffic-card');
+
+        // Game State
+        let currentRound = 0;
+        let cardIndex = 0;
+        let score = 0;
+        const totalCardsPerRound = trafficData.length; 
+        const totalRounds = 3;
+        
+        const roundData = [
+            { title: "Packet Filtering Mode", rules: "Rule: Allow Port 80 (HTTP) and Port 443 (HTTPS). Block all other ports.", answerKey: 'r1' },
+            { title: "Stateful Inspection Mode", rules: "Rule: Only allow traffic that is part of an already established session OR was started by a device inside the trusted network.", answerKey: 'r2' },
+            { title: "Next-Generation Firewall (NGFW) Mode", rules: "Rules: Block gaming/malware/suspicious apps. Allow authorized admin traffic and legitimate apps.", answerKey: 'r3' },
+        ];
+        
+        // --- Custom Audio & Interaction Logic ---
+        let firstInteractionDone = false;
+
+        function playSound(elementId) {
+            const audioEl = document.getElementById(elementId);
+            if (audioEl) {
+                audioEl.currentTime = 0;
+                audioEl.play().catch(e => console.error("Audio playback failed:", e));
+            }
+        }
+        
+        function handleFirstInteraction(event) {
+            if (firstInteractionDone) return;
+            if (event.target.id === 'pikachu-egg') return; 
+
+            playSound('charizard-roar');
+            firstInteractionDone = true;
+            document.body.removeEventListener('click', handleFirstInteraction);
+        }
+        
+        function playPikachuSound(event) {
+            event.stopPropagation(); 
+            playSound('pikachu-sound');
+            const egg = document.getElementById('pikachu-egg');
+            egg.classList.add('animate-spin');
+            setTimeout(() => {
+                egg.classList.remove('animate-spin');
+            }, 1000);
+        }
+
+        // --- Core Game Logic ---
+
+        function initGame() {
+            currentRound = 1;
+            cardIndex = 0;
+            score = 0;
+            maxScoreDisplay.textContent = totalCardsPerRound * totalRounds;
+            startRound();
+        }
+
+        function startRound() {
+            cardIndex = 0;
+            loadRound();
+            startBtn.textContent = 'Next Card';
+            startBtn.disabled = true; 
+            allowBtn.disabled = false;
+            blockBtn.disabled = false;
+        }
+
+        function loadRound() {
+            const data = roundData[currentRound - 1];
+            modeTitleEl.textContent = `MODE: ${data.title}`;
+            modeRulesEl.textContent = data.rules;
+            
+            feedbackBoxEl.classList.add('hidden');
+            trafficCardEl.classList.remove('bg-correct', 'bg-incorrect', 'text-white');
+            trafficCardEl.classList.add('bg-poke-light', 'text-poke-dark');
+            
+            loadCard(); 
+            updateScoreboard();
+        }
+
+        function loadCard() {
+            if (cardIndex < totalCardsPerRound) {
+                const card = trafficData[cardIndex];
+                cardContentEl.textContent = card.text;
+                cardContentEl.classList.remove('animate-pulse');
+                trafficCardEl.classList.remove('bg-correct', 'bg-incorrect', 'text-white');
+                trafficCardEl.classList.add('bg-poke-light', 'text-poke-dark');
+            } else {
+                endGame();
+            }
+        }
+
+        function checkAnswer(decision) {
+            const card = trafficData[cardIndex];
+            const answerKey = roundData[currentRound - 1].answerKey;
+            const correctAnswer = card[answerKey];
+
+            // NEW: Grab the specific description for this round (desc1, desc2, or desc3)
+            const explanation = card['desc' + currentRound];
+
+            allowBtn.disabled = true;
+            blockBtn.disabled = true;
+            startBtn.disabled = false; 
+            
+            let isCorrect = decision === correctAnswer;
+            
+            trafficCardEl.classList.remove('bg-poke-light', 'text-poke-dark');
+            if (isCorrect) {
+                score++;
+                trafficCardEl.classList.add('bg-correct', 'text-white');
+                // Updated feedback string
+                feedbackBoxEl.textContent = `CORRECT! ${explanation}`;
+                feedbackBoxEl.classList.remove('bg-incorrect/20', 'text-incorrect', 'hidden');
+                feedbackBoxEl.classList.add('bg-white/20', 'text-white');
+            } else {
+                trafficCardEl.classList.add('bg-incorrect', 'text-white');
+                // Updated feedback string
+                feedbackBoxEl.textContent = `INCORRECT! The firewall would ${correctAnswer.toUpperCase()} this. Reason: ${explanation}`;
+                feedbackBoxEl.classList.remove('bg-white/20', 'text-white', 'hidden');
+                feedbackBoxEl.classList.add('bg-incorrect/20', 'text-white');
+            }
+
+            cardIndex++;
+            updateScoreboard();
+
+            if (cardIndex === totalCardsPerRound) {
+                startBtn.textContent = (currentRound < totalRounds) ? `Start Round ${currentRound + 1}` : 'View Final Results';
+            } else {
+                 startBtn.textContent = 'Next Card';
+            }
+        }
+
+        function advanceGame() {
+             if (currentRound === 0) {
+                initGame();
+                return;
+            } 
+            
+            if (cardIndex < totalCardsPerRound) {
+                loadCard();
+                startBtn.disabled = true;
+                allowBtn.disabled = false;
+                blockBtn.disabled = false;
+                feedbackBoxEl.classList.add('hidden');
+                startBtn.textContent = 'Next Card'; 
+            } else {
+                currentRound++; 
+                if (currentRound <= totalRounds) {
+                    startRound(); 
+                } else {
+                    endGame();
+                }
+            }
+        }
+
+
+        function endGame() {
+            const finalScore = score;
+            const total = totalCardsPerRound * totalRounds;
+            const percentage = (finalScore / total * 100).toFixed(0);
+
+            let message;
+            if (percentage >= 80) {
+                message = `CHALLENGE COMPLETE! You scored ${finalScore} / ${total} (${percentage}%). You are a Master Firewall! 🏆`;
+                playSound('pokemon-catch');
+            } else if (percentage >= 50) {
+                message = `Challenge Finished. You scored ${finalScore} / ${total} (${percentage}%). You've earned the Stateful Inspector Badge. Keep practicing!`;
+            } else {
+                message = `Challenge Finished. You scored ${finalScore} / ${total} (${percentage}%). Review the rules and try again to master the decisions!`;
+            }
+
+            showMessage(message);
+            startBtn.textContent = 'Restart Challenge';
+            startBtn.onclick = () => {
+                currentRound = 0; 
+                advanceGame();
+            };
+            startBtn.disabled = false;
+            allowBtn.disabled = true;
+            blockBtn.disabled = true;
+            
+            cardContentEl.textContent = 'Game Over.';
+            trafficCardEl.classList.remove('bg-poke-light', 'text-poke-dark', 'bg-correct', 'bg-incorrect');
+            trafficCardEl.classList.add('bg-gray-800', 'text-poke-yellow');
+            currentRound = totalRounds + 1; 
+        }
+
+        function showMessage(msg) {
+            feedbackBoxEl.textContent = msg;
+            feedbackBoxEl.classList.remove('hidden');
+        }
+
+        function updateScoreboard() {
+            currentRoundDisplay.textContent = Math.min(currentRound, totalRounds);
+            scoreDisplay.textContent = score;
+            cardIndexDisplay.textContent = cardIndex;
+        }
+
+        window.onload = () => {
+            updateScoreboard();
+            cardIndexDisplay.textContent = `0 / ${totalCardsPerRound}`;
+            cardContentEl.textContent = 'Click "Start Challenge" to begin Round 1: Packet Filtering Mode!';
+            maxScoreDisplay.textContent = totalCardsPerRound * totalRounds;
+        };
+    </script>
+</body>
+</html>
